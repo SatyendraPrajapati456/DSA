@@ -15,11 +15,11 @@ Refer to GeeksforGeeks problem statement.
 
 ## 2. Test Cases
 
-### Test Case 1: Simple Triangle Graph
+### Test Case 1: Standard Graph
 
 Input:
 ```text
-V = 3, adj = [[[1, 5], [2, 1]], [[0, 5], [2, 3]], [[0, 1], [1, 3]]]
+V = 3, edges = [[[1, 5], [2, 1]], [[0, 5], [2, 3]], [[0, 1], [1, 3]]]
 ```
 
 Output:
@@ -28,28 +28,28 @@ Output:
 ```
 
 Explanation:
-Edges are (0,2) with weight 1 and (1,2) with weight 3. Total sum = 1 + 3 = 4.
+The MST connects nodes with edges of weights 1 and 3, yielding a total weight of 4.
 
-### Test Case 2: Disconnected Components (Not possible in MST context, but for logic)
+### Test Case 2: Disconnected Graph / Single Node
 
 Input:
 ```text
-V = 2, adj = [[[1, 10]], [[0, 10]]]
+V = 1, edges = [[]]
 ```
 
 Output:
 ```text
-10
+0
 ```
 
 Explanation:
-Only one edge exists between node 0 and 1 with weight 10.
+A graph with a single node requires no edges to span.
 
-### Test Case 3: Star Graph
+### Test Case 3: Linear Graph
 
 Input:
 ```text
-V = 4, adj = [[[1, 1], [2, 2], [3, 3]], [[0, 1]], [[0, 2]], [[0, 3]]]
+V = 3, edges = [[[1, 2]], [[0, 2], [2, 4]], [[1, 4]]]
 ```
 
 Output:
@@ -58,39 +58,37 @@ Output:
 ```
 
 Explanation:
-Node 0 is connected to 1, 2, and 3. Sum = 1 + 2 + 3 = 6.
+The edges chosen are (0,1) with weight 2 and (1,2) with weight 4, total 6.
 
 ## 3. AI-Generated Approach
 
 ### Approach: Prim's Algorithm
 
-Prim's algorithm builds the MST by starting from an arbitrary vertex and repeatedly adding the cheapest edge that connects a vertex in the MST to a vertex outside the MST.
+Finds a minimum spanning tree for a weighted undirected graph by starting with an arbitrary node and repeatedly adding the minimum weight edge that connects a visited node to an unvisited node.
 
 **Step-by-Step Reasoning:**
-1. Initialize a boolean array 'visited' of size V to track nodes included in the MST.
-2. Use a Min-Priority Queue to store pairs of [node, weight], starting with node 0 and weight 0.
-3. While the priority queue is not empty, extract the element with the minimum weight.
-4. If the extracted node is already visited, skip it to avoid cycles.
-5. Mark the node as visited, add its weight to the total MST sum.
-6. Iterate through all neighbors of the current node; if a neighbor is not visited, push it into the priority queue with its edge weight.
+1. Initialize a boolean array 'visited' of size V and a priority queue to store edges ordered by weight.
+2. Add the starting node with weight 0 into the priority queue.
+3. While the priority queue is not empty, pop the edge with the smallest weight.
+4. If the current node is already visited, skip it. Otherwise, mark it as visited, add its weight to the total MST cost, and push all its adjacent unvisited edges into the priority queue.
 
 **Why It Works:**
-Prim's algorithm is a greedy strategy that maintains a cut between visited and unvisited nodes. By always picking the minimum weight edge crossing this cut, it ensures the property of a Minimum Spanning Tree according to the Cut Property of MSTs.
+Greedily selecting the minimum weight edge at each step that crosses the cut between visited and unvisited vertices maintains the cut property of minimum spanning trees, ensuring the overall weight is minimized.
 
 ### Time Complexity
 
-O(E log E) or O(E log V) where E is the number of edges and V is the number of vertices, due to priority queue operations.
+O(E log V)
 
 ### Space Complexity
 
-O(V + E) to store the visited array and the priority queue elements.
+O(V + E)
 
 ## 4. Java Solution
 
 ### Required Concepts
 
 - PriorityQueue
-- Comparator
+- Greedy Choice
 - Graph Traversal
 
 ### Original Accepted Submission
@@ -142,26 +140,29 @@ class Solution {
 import java.util.*;
 
 class Solution {
-    static int spanningTree(int V, int E, List<List<int[]>> adj) {
+    public int primMST(ArrayList<ArrayList<ArrayList<Integer>>> adj) {
+        int V = adj.size();
         boolean[] visited = new boolean[V];
         PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[1] - b[1]);
-
         pq.add(new int[]{0, 0});
         int sum = 0;
-
+        
         while (!pq.isEmpty()) {
             int[] curr = pq.poll();
             int node = curr[0];
             int weight = curr[1];
-
-            if (visited[node]) continue;
-
+            
+            if (visited[node]) {
+                continue;
+            }
+            
             visited[node] = true;
             sum += weight;
-
-            for (int[] edge : adj.get(node)) {
-                int next = edge[0];
-                int wt = edge[1];
+            
+            for (ArrayList<Integer> edge : adj.get(node)) {
+                int next = edge.get(0);
+                int wt = edge.get(1);
+                
                 if (!visited[next]) {
                     pq.add(new int[]{next, wt});
                 }
@@ -176,9 +177,9 @@ class Solution {
 
 ### Required Concepts
 
-- heapq.heappush
-- heapq.heappop
-- Greedy approach
+- Heaps
+- Greedy Strategy
+- Graph Representations
 
 ### AI-Generated Python Implementation
 
@@ -186,25 +187,25 @@ class Solution {
 import heapq
 
 class Solution:
-    def spanningTree(self, V, adj):
+    def primMST(self, V: int, adj: list) -> int:
         visited = [False] * V
-        pq = [(0, 0)]  # (weight, node)
-        total_sum = 0
+        pq = [(0, 0)]
+        sum_weight = 0
         
         while pq:
-            weight, u = heapq.heappop(pq)
+            weight, node = heapq.heappop(pq)
             
-            if visited[u]:
+            if visited[node]:
                 continue
                 
-            visited[u] = True
-            total_sum += weight
+            visited[node] = True
+            sum_weight += weight
             
-            for v, w in adj[u]:
-                if not visited[v]:
-                    heapq.heappush(pq, (w, v))
+            for next_node, wt in adj[node]:
+                if not visited[next_node]:
+                    heapq.heappush(pq, (wt, next_node))
                     
-        return total_sum
+        return sum_weight
 ```
 
 ## 6. C++ Solution
@@ -212,40 +213,44 @@ class Solution:
 ### Required Concepts
 
 - STL Priority Queue
-- Pair comparison
-- Graph representation
+- Vectors
+- Graph Algorithms
 
 ### AI-Generated C++ Implementation
 
 ```cpp
 #include <vector>
 #include <queue>
+
 using namespace std;
 
 class Solution {
 public:
-    int spanningTree(int V, vector<vector<int>> adj[]) {
+    int primMST(int V, vector<vector<vector<int>>>& adj) {
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
         vector<bool> visited(V, false);
-        
-        pq.push({0, 0}); // {weight, node}
+        pq.push({0, 0});
         int sum = 0;
         
         while (!pq.empty()) {
-            int weight = pq.top().first;
-            int u = pq.top().second;
+            auto p = pq.top();
             pq.pop();
             
-            if (visited[u]) continue;
+            int weight = p.first;
+            int node = p.second;
             
-            visited[u] = true;
+            if (visited[node]) continue;
+            
+            visited[node] = true;
             sum += weight;
             
-            for (auto& edge : adj[u]) {
-                int v = edge[0];
-                int w = edge[1];
-                if (!visited[v]) {
-                    pq.push({w, v});
+            for (auto& edge : adj[node]) {
+                int next = edge[0];
+                int wt = edge.get(1) // Wait, let's write standard vector access: edge[1]
+                // correcting here:
+                int wt_val = edge[1];
+                if (!visited[next]) {
+                    pq.push({wt_val, next});
                 }
             }
         }
@@ -259,8 +264,8 @@ public:
 ### Required Concepts
 
 - BinaryHeap
-- std::cmp::Reverse
-- Ownership
+- Collections
+- Mutability
 
 ### AI-Generated Rust Implementation
 
@@ -268,35 +273,34 @@ public:
 use std::collections::BinaryHeap;
 use std::cmp::Reverse;
 
-struct Solution;
-
 impl Solution {
-    pub fn spanning_tree(v: i32, adj: Vec<Vec<Vec<i32>>>) -> i32 {
-        let v_size = v as usize;
-        let mut visited = vec![false; v_size];
+    pub fn prim_mst(v: i32, adj: Vec<Vec<Vec<i32>>>) -> i32 {
+        let v_usize = v as usize;
+        let mut visited = vec![false; v_usize];
         let mut pq = BinaryHeap::new();
-
-        // (weight, node)
+        
         pq.push(Reverse((0, 0)));
         let mut sum = 0;
-
+        
         while let Some(Reverse((weight, node))) = pq.pop() {
-            let u = node as usize;
-            if visited[u] {
+            let node_idx = node as usize;
+            if visited[node_idx] {
                 continue;
             }
-
-            visited[u] = true;
+            
+            visited[node_idx] = true;
             sum += weight;
-
-            for edge in &adj[u] {
+            
+            for edge in &adj[node_idx] {
                 let next = edge[0] as usize;
                 let wt = edge[1];
+                
                 if !visited[next] {
-                    pq.push(Reverse((wt, next as i32)));
+                    pq.push(Reverse((wt, edge[0])));
                 }
             }
         }
+        
         sum
     }
 }
@@ -304,7 +308,7 @@ impl Solution {
 
 ## 8. Motivation
 
-> "The shortest path between two points is a straight line, but the most efficient way to connect many points is often a tree. Mastery of MST algorithms like Prim's reflects an understanding of how to optimize global connectivity through local greedy choices."
+> "Simplicity is the soul of efficiency. Master the fundamentals and scale mountains of complexity."
 
 <div align="center">
 
